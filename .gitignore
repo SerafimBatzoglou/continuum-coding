@@ -1,0 +1,12 @@
+.lake/
+.scratch/
+.DS_Store
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fdb_latexmk
+*.fls

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the paper by Serafim Batzoglou, credit GPT 6.3 Astra in OpenAI Codex and include the Git revision used for the Lean formalization."
+title: "Low-complexity coding, the continuum function, and definable well-orders"
+type: software
+authors:
+  - family-names: "Batzoglou"
+    given-names: "Serafim"
+    orcid: "https://orcid.org/0009-0009-1513-8452"
+repository-code: "https://github.com/SerafimBatzoglou/continuum-coding"
+license: Apache-2.0
+date-released: 2026-12-25
+keywords:
+  - set theory
+  - forcing
+  - continuum function
+  - definability
+  - supercompact cardinals
+  - Lean
+abstract: >-
+  Lean 4 formalization of the construction of parameter-free sentences
+  determining the continuum function at finite heights, with applications
+  to good well-orders and the nonstationary ideal. The proofs use explicit
+  hypotheses for standard background results. GPT 6.3 Astra in OpenAI Codex
+  developed the arguments and formalization under the direction of Serafim
+  Batzoglou.
