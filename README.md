@@ -2,7 +2,7 @@
 
 **[Serafim Batzoglou](https://orcid.org/0009-0009-1513-8452)** · December 2026
 
-[Verification guide](VERIFICATION.md) · [Main Lean statements](Checks.lean) · [Assumptions](VERIFICATION.md#background-results) · [Citation](CITATION.cff)
+[Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [Verification guide](VERIFICATION.md) · [Main Lean statements](Checks.lean) · [Assumptions](VERIFICATION.md#background-results) · [Citation](CITATION.cff)
 
 Can a single parameter-free $\Pi_2$ sentence over $H(\omega_3)$ determine that the continuum is $\aleph_3$? This is [Question 5.3 of Asperó and Schindler](https://epubs.siam.org/doi/10.1137/25M180295X).
 
@@ -29,6 +29,8 @@ The formalization also constructs a forcing order on which **the same generated 
 The [verification guide](VERIFICATION.md) maps the paper to the formalization. Across the development, ten explicit hypotheses supply standard background results. The generic-extension interpretation and final relative-consistency inference use external metatheorems. The formalization works in Lean's set and Boolean-valued semantics.
 
 ## Reproduce the checks
+
+Section 13 of the paper cites [proof revision `57dc608cd9bd`](https://github.com/SerafimBatzoglou/continuum-coding/tree/57dc608cd9bdfd0e86caa7f04d36095facd25d4a). The paper was added in the next commit without changing the proofs. To rebuild the PDF, run `pdflatex -no-shell-escape main.tex` three times in the `paper/` directory.
 
 Install Git and [Elan](https://github.com/leanprover/elan). Run these commands from the repository root. The toolchain and dependencies are pinned. The first command fetches precompiled mathlib artifacts.
 
