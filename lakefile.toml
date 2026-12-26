@@ -1,5 +1,5 @@
 name = "continuum_aleph3"
-defaultTargets = ["Continuum"]
+defaultTargets = ["Continuum", "TheoremA"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,7 @@ name = "Continuum"
 
 [[lean_lib]]
 name = "Flypitch4"
+
+[[lean_lib]]
+name = "TheoremA"
+roots = ["VerificationPilot", "CardinalProof", "ClubProof", "CollapseProofInduction", "CollapseProof", "TheoremA", "TheoremAConsistency"]

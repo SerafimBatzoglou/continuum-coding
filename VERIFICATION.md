@@ -1,6 +1,6 @@
 # Verification guide
 
-[Reproduction](#reproduction) · [Proof map](#proof-map) · [Background results](#background-results) · [External interpretation](#external-interpretation)
+[Reproduction](#reproduction) · [Theorem A](#theorem-a) · [Proof map](#proof-map) · [Background results](#background-results) · [External interpretation](#external-interpretation)
 
 ## Reproduction
 
@@ -8,29 +8,60 @@ Use the pinned Lean 4.36.0 toolchain and [mathlib revision](https://github.com/l
 
 ```sh
 lake exe cache get
-lake build
-lake env lean Audit.lean
-lake env leanchecker --fresh --verbose Continuum
-lake env lean Checks.lean
+python3 verify.py
 ```
 
-The first command downloads the mathlib cache. The build may emit linter warnings. The subsequent commands have separate roles.
+The first command fetches upstream artifacts. [verify.py](verify.py) needs Python 3.9 or later and the standard library. It checks the upstream Git revisions and [source hashes](SOURCES.sha256), builds the project from source in an empty temporary directory under `.lake/`, runs the checks below and calls `leanchecker --fresh` on each of the three roots. It does not use the project's Lake build cache. The new proofs and their focused audit are compiled with automatic implicit parameters disabled and warnings treated as errors. Set `PAPER_JOBS=2` to reduce parallelism from six workers. See the [clean run](REPLAY.txt) for the statements and results.
 
-* [Audit.lean](Audit.lean) checks the module list and the axioms used by every declaration. In this revision the expected summary is `Checked 19305 declarations in 911 Continuum and Flypitch4 modules, including the root.` The total includes generated declarations. The only permitted foundational axioms are `propext`, `Classical.choice` and `Quot.sound`.
-* The fresh kernel replay rechecks the compiled proof terms. A successful run exits with status zero.
-* [Checks.lean](Checks.lean) prints the ten parameters, the types of the principal results and the fields of `Raised.Conclusions`. It is a convenient way to see exactly what each claim assumes. All declarations in the proof map are under `Continuum`.
+For interactive use, run these commands after fetching the upstream artifacts. Lake can reuse earlier builds.
 
-The build, full axiom audit and fresh replay passed with the pinned toolchain. The 911 modules consist of 902 under `Continuum/`, the root module and eight under `Flypitch4/`. To check the source files, run `shasum -a 256 -c SOURCES.sha256` or `sha256sum -c SOURCES.sha256`. The manifest covers all Lean files, the toolchain, Lake configuration and dependency lockfile.
+```sh
+lake build
+lake env lean Checks.lean
+lake env lean AuditTheoremA.lean
+lake env lean Audit.lean
+lake env leanchecker --fresh --verbose TheoremA
+lake env leanchecker --fresh --verbose TheoremAConsistency
+lake env leanchecker --fresh --verbose Continuum
+```
+
+[Checks.lean](Checks.lean) prints the statements, the target theory, the ten original background propositions and the fields of `Raised.Conclusions`. [AuditTheoremA.lean](AuditTheoremA.lean) checks all project declarations in the import closure of `TheoremA` and prints the types and axiom lists of the four new inputs and five main results. The [supplement](TheoremAConsistency.lean) checks three further results. [Audit.lean](Audit.lean) imports both the entire original library and the supplement and checks every project declaration against the same axiom list. Each fresh replay independently checks compiled proof terms. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+| Audit scope | Modules | Declarations |
+| --- | ---: | ---: |
+| [Original library](https://github.com/SerafimBatzoglou/continuum-coding/tree/57dc608cd9bdfd0e86caa7f04d36095facd25d4a) | 911 | 19,305 |
+| Theorem A and its imports | 842 | 18,476 |
+| Entire revised library, including the supplement | 918 | 19,383 |
+
+The rows overlap. The revised library retains all 902 modules under `Continuum/`, the root and eight Flypitch4 modules. Seven new proof modules add 78 declarations including generated ones. The 842 modules for Theorem A are a subset of the 918. The driver also compiles three files for checks and audits, giving 921 build steps. The counts exclude upstream dependencies. Check the Lean files, driver, build configuration, toolchain and lockfile with `shasum -a 256 -c SOURCES.sha256` or `sha256sum -c SOURCES.sha256`.
+
+## Theorem A
+
+The namespace is `Continuum.FiniteHeight.TheoremA`. Start with [verified](TheoremA.lean#L18). Its only arguments are a natural number $n$ and a proof of $3\le n$. The [generator](Continuum/Generator.lean) appears literally in both conjuncts. The [syntax](Continuum/Syntax.lean) admits membership and equality of variables, Boolean operations and bounded quantification in the matrix. [blockSizes](TheoremA.lean#L34) counts $2n+8$ universal and nine existential variables. No set, ordinal or predicate parameter is supplied.
+
+* **Ordinary semantics.** [actualH](TheoremA.lean#L28) identifies satisfaction on the membership structure with relativization to the [transitive set](Continuum/UniverseSet.lean) of hereditary size below $\aleph_n$. The implication gives $2^{\aleph_j}=\aleph_n$ for every $j<n$.
+* **Boolean semantics.** [explicitModel](TheoremA.lean#L45) exhibits the same syntax, a nonempty preorder, a nontrivial complete Boolean algebra and truth of the [Flypitch ZFC axioms](Flypitch4/README.md) at value one. The relativized sentence and **all** [internal power equalities](Continuum/InternalPlateau.lean) hold together. The [hereditary domain](Continuum/InternalDomain.lean) uses a transitive cover of size at most the predecessor, hence the index $n-1$ in `overH`. [Initial ordinals](Continuum/InitialOrdinal.lean) and full power sets are computed in that Boolean universe. The extra operations of the surrounding model language are absent from the generated matrix.
+* **Question 5.3.** [question53](TheoremA.lean#L58) is the hypothesis-free $n=3$ specialization giving the continuum value asked for by Asperó and Schindler. The full plateau at this height follows by specializing `verified`. Theorem A has no large-cardinal hypothesis.
+* **Consistency.** [target](TheoremAConsistency.lean#L14) adds the relativized sentence and all $n$ power equalities to Flypitch ZFC. `jointModel` puts the entire theory at Boolean top. `consistent` uses Flypitch soundness in Lean's metatheory to rule out a derivation of contradiction from that theory. `consistentThree` is its instance at three.
+
+### Four inputs now proved
+
+[The original combined theorem](Continuum/RaisedSentence.lean) remains available with its four explicit arguments. Its axiom list alone could never establish those arguments. Here are the proofs supplied to it by `verified`.
+
+| Argument | Proof |
+| --- | --- |
+| `Values.Jech32` | [Cantor–Bernstein](VerificationPilot.lean) selects the forward part by a least fixed point and combines local choices by mixing. |
+| `Values.Jech615` | [Boolean induction](CollapseProofInduction.lean) rules out failure by building a descending sequence. [Mostowski collapse](CollapseProof.lean) glues compatible local representations and proves uniqueness. |
+| `Preparation.Batch.Fact3Over` | [Quotient cardinal preservation](CardinalProof.lean) uses regularity at the threshold and pulls a small surjection back to the intermediate order above it. |
+| `StationaryName.Jech113aOver` | [Quotient club containment](ClubProof.lean) bounds the first points of a named club and obtains a club from the intermediate model. |
 
 ## Proof map
-
-Begin with [the generator](Continuum/Generator.lean) and [the combined statement](Continuum/RaisedSentence.lean). The generator takes a natural number and a proof that it is at least three. A single output of the generator occurs in both parts of `Raised.generated`. The first part is a semantic implication. The second constructs a nonempty preorder on which the relativized sentence and each power equality have Boolean value one.
 
 In several files the Lean index `n + 2` corresponds to the paper’s $n$, and `n + 1` corresponds to $m$. The preliminary adjustment can collapse larger ground cardinals. `Batch.height i` represents the $i$th cardinal in the extension by a ground ordinal. `Batch.width i` bounds the ground names. Different target heights use separate forcing extensions.
 
 | Result | Proof and application |
 | --- | --- |
-| Theorem A | [Executable.generate](Continuum/Generator.lean) returns the two finite quantifier blocks and bounded membership matrix. `generate_eq` proves equality with `Unified.sigma`. [Raised.generated](Continuum/RaisedSentence.lean) gives the implication from satisfaction and an order forcing the closed sentence and every equality for every n ≥ 3. [ClosedPlateau](Continuum/ClosedPlateau.lean) also checks the implication in Boolean semantics under the cardinal and collection hypotheses there. |
+| Theorem A | [Executable.generate](Continuum/Generator.lean) returns the two finite quantifier blocks and bounded membership matrix. `generate_eq` proves equality with `Unified.sigma`. [TheoremA.verified](TheoremA.lean) proves both clauses for every n ≥ 3. [TheoremA.consistent](TheoremAConsistency.lean) gives the formal consistency consequence. [ClosedPlateau](Continuum/ClosedPlateau.lean) also checks the implication in Boolean semantics under the cardinal and collection hypotheses there. |
 | Theorem B | [Prescribe.localized_prescription](Continuum/LocalPrescription.lean) includes both stages, sizes, closure and Knaster, arbitrary Cohen products, named lengths, local pairs of trees and arbitrary prefix choices. The ccc hypothesis is on the active quotient. [Prescribed.sets](Continuum/PrescriptionSets.lean) gives equality of sets, including both directions for named indices and named heights via [UniformAt.sets](Continuum/MovingHeight.lean). |
 | Theorem C | [Unified.consequences](Continuum/UnifiedConsequences.lean) gives both orders of type λ, goodness on all sets in V, both comparisons and the ideal from satisfaction. [Raised.force_all](Continuum/RaisedConsequences.lean) obtains them on the same forcing as the sentence, including the original supercompact when present. |
 | §1. Forcing conventions | [Delta.large_system](Continuum/Delta.lean) allows repetitions. [Sealing.roots_of_pow](Continuum/TreeBounds.lean) supplies its root bound. [ShortClosed.sequence](Continuum/ChainPreservation.lean) handles decreasing decisions. Orders are preorders and truth values are regular downward closed sets as in [Boolean](Continuum/Boolean.lean). |
@@ -48,21 +79,20 @@ In several files the Lean index `n + 2` corresponds to the paper’s $n$, and `n
 | §11. The ideal | [Raised.successor_ideal](Continuum/RaisedIdeal.lean) gives the three powers and the two definitions over any ground. [successor_over_L](Continuum/LargeApplications.lean) also gives cardinal preservation under GCH. |
 | §12. Limits of the method | [Internal.cohen](Continuum/ClosedTransfer.lean) transfers the closed formula with finite blocks. [terminal_equality](Continuum/CohenEquality.lean) and [terminal_sigma](Continuum/ClosedPlateau.lean) exclude the terminal Cohen step. [Limits.single_uniform](Continuum/ExactFormula.lean) forces a single test. [all_formulas and obstruction](Continuum/FurtherForcing.lean) give the Martin's axiom implication. [changes_joint](Continuum/JointObstruction.lean) and [Prescribed.no_martin](Continuum/PrescriptionSets.lean) handle every omitted tag. |
 
-The two questions ending §12 remain open. The exclusion of $\aleph_\omega$ as a continuum value is checked in [`Limits.singular_limit`](Continuum/FurtherForcing.lean).
+This paper leaves the two questions at the end of §12 open. The exclusion of $\aleph_\omega$ as a continuum value is checked in [`Limits.singular_limit`](Continuum/FurtherForcing.lean).
 
 ## Background results
 
-The ten parameters below express the standard mathematical inputs in the forms used by the proof. Lean checks the applications of these hypotheses. The kernel audit leaves them explicit. The construction supplies the splitting groups, prepared tree families and the final coding order.
+The original interfaces below remain in the library. Four now have proofs, as detailed [above](#four-inputs-now-proved). Six remain as background hypotheses in other parts of the development. The table lists what remains after supplying the four proofs. Some original signatures still expose their arguments explicitly. Ordinary hypotheses of the mathematical statements, such as CH in Theorem B or a ground supercompact for preservation, are separate.
 
-| Result | Inputs |
+| Result | Background inputs still needed |
 | --- | --- |
-| A, implication from satisfaction | None of the ten |
-| A, forcing construction | `Jech32`, `Jech615`, `Fact3Over`, `Jech113aOver` |
-| B | `Fact3`, with the CH hypothesis in the theorem |
-| C, consequences of satisfaction | None of the ten |
-| C, joint forcing with preservation | The four inputs for A plus `Fact3`, `Inamdar23`, `Inamdar29` for preservation |
-| Closed-sentence consistency reduction | The four inputs for A plus `Inamdar23` and `InamdarClosed` for the large-cardinal clause |
-| Cardinal-preserving version over $L$ | `GCH`, `Fact3`, `Jech113aOver` |
+| A, both clauses and the Flypitch consistency supplement | None |
+| B under CH | `Fact3` |
+| C, consequences of satisfaction | None |
+| C, supercompact preservation | `Fact3`, `Inamdar23`, `Inamdar29` |
+| Supercompact clause of `Relative.reduction` | `Inamdar23`, `InamdarClosed` |
+| Cardinal-preserving version over $L$ | `GCH`, `Fact3` |
 | Prepared model club arguments | `Jech113a` |
 
 | Reference | Exact Lean parameter and use |
@@ -70,17 +100,17 @@ The ten parameters below express the standard mathematical inputs in the forms u
 | [Math 512, More Notes on Forcing](https://sites.math.rutgers.edu/~ds2005/forcing%202.pdf), Rutgers, Definitions 1–2 and Fact 3, p. 1. See also Jech, [Set Theory, ch. 15](https://fa.ewi.tudelft.nl/~hart/37/onderwijs/set_theory/Jech/15-applications_of_forcing.pdf), Thms. 15.3, 15.6 and Lemma 15.8 | [`Preparation.Fact3`](Continuum/CardinalSteps.lean) on a nonempty forcing preorder and a regular uncountable ρ. The ρ-chain condition preserves cardinals ≥ ρ. Closure at every length < ρ preserves cardinals ≤ ρ. `Preserved` excludes a surjection on any cone from a smaller ordinal, expressed by a total single-valued Boolean graph. Applied in `adjust_current`, `Keeps.all_cardinals`, `ccc_all`, `final_step` and `Prescribe.arbitrary`. The chain clause also applies in `Survives.after` by `small_algebra_cc`. |
 | Gödel's theorem, Jech, [Set Theory, ch. 13](https://fa.ewi.tudelft.nl/~hart/37/onderwijs/set_theory/Jech/13-constructible_sets.pdf), Thms. 13.16(i), 13.20 | [`Preparation.GCH`](Continuum/CardinalSteps.lean) is the conclusion specialized to working in L, 2^ℵ_α = ℵ_(α+1) for every ordinal α. `GCH.lower` supplies the entire finite arithmetic hypothesis for `arithmetic_ready`. The general ground case does not use GCH. |
 | T. Jech, [Stationary Sets](https://link.springer.com/chapter/10.1007/978-1-4020-5764-9_2), *Handbook of Set Theory* (2010), Thm. 1.13(a), p. 99 | [`StationaryName.Jech113a`](Continuum/StationaryName.lean#L32). For regular uncountable κ, a κ-cc order R and a name c forced club at p, some q ≤ p forces a ground club D to be contained in c. This is the local forcing form of ground club containment. Used in `Values.sound_reading`, `Tower.Eval.hit_iff`, `Final.ground_miss`, `tag_iff` and through it in `preserved`, `Writes.saved`, `Writes.tag_iff`, `Writes.negative` and `Final.construct`. `chain`, `prefix_ccc`, `combined_ccc`, `Tower.regular` and `regK` check applicability. |
-| [Math 512, More Notes on Forcing](https://sites.math.rutgers.edu/~ds2005/forcing%202.pdf), Fact 3, p. 1, chain clause in the intermediate extension. Projection convention from [Eskew](https://www.logic.univie.ac.at/~meskew/forcing%20notes.pdf#page=8), Thm. 1.21, p. 8 | [`Batch.Fact3Over`](Continuum/RelativeCardinals.lean) takes regular uncountable ρ, nonempty P and R, a surjective projection π from R to P, `RegularIn ρ P` and `π.QuotientCC ρ`. For κ ≥ ρ and r in R, `CardinalAt κ (π.proj r)` implies `CardinalAt κ r`. This excludes partial surjections on stronger cones from smaller ground cardinals. Every ordinal below κ is equipotent in the ground to such a cardinal. `Scope.keeps` applies this at the adjusted λ, using `Iterated.points` and the composite quotient bound. It handles every lower adjusted cardinal separately by `finite_cardinal`. |
-| Jech, [Stationary Sets](https://personal.science.psu.edu/txj1/preprints/stat.pdf), Thm. 1.13(a), p. 99, in the intermediate model. Projection convention from Eskew, [Forcing and Large Cardinals](https://www.logic.univie.ac.at/~meskew/forcing%20notes.pdf#page=8), Thm. 1.21, p. 8 | [`StationaryName.Jech113aOver`](Continuum/RelativeClubs.lean) takes regular uncountable κ, nonempty P and R, a surjective projection π from R to P, `RegularIn κ P` (no shorter cofinal map) and `π.QuotientCC κ`. If r forces c club in κ, some s ≤ r and P-name d satisfy that π(s) forces d club and s forces d ⊆ c. Use the orders below r and π(r) with the usual preorder identification. `regular_in` derives regularity from closure points. `prefix_tag` and `Bottom.side` use `Bottom.onto`, `Bottom.quotient` and `widen_quotient` for the full order over the order after splitting. A witness d can be new over the initial ground. |
+| [Math 512, More Notes on Forcing](https://sites.math.rutgers.edu/~ds2005/forcing%202.pdf), Fact 3, p. 1, chain clause in the intermediate extension. Projection convention from [Eskew](https://www.logic.univie.ac.at/~meskew/forcing%20notes.pdf#page=8), Thm. 1.21, p. 8 | **Proved.** [`Batch.Fact3Over`](Continuum/RelativeCardinals.lean) takes regular uncountable ρ, nonempty P and R, a surjective projection π from R to P, `RegularIn ρ P` and `π.QuotientCC ρ`. For κ ≥ ρ and r in R, `CardinalAt κ (π.proj r)` implies `CardinalAt κ r`. This excludes partial surjections on stronger cones from smaller ground cardinals. Every ordinal below κ is equipotent in the ground to such a cardinal. `Scope.keeps` applies this at the adjusted λ, using `Iterated.points` and the composite quotient bound. It handles every lower adjusted cardinal separately by `finite_cardinal`. |
+| Jech, [Stationary Sets](https://personal.science.psu.edu/txj1/preprints/stat.pdf), Thm. 1.13(a), p. 99, in the intermediate model. Projection convention from Eskew, [Forcing and Large Cardinals](https://www.logic.univie.ac.at/~meskew/forcing%20notes.pdf#page=8), Thm. 1.21, p. 8 | **Proved.** [`StationaryName.Jech113aOver`](Continuum/RelativeClubs.lean) takes regular uncountable κ, nonempty P and R, a surjective projection π from R to P, `RegularIn κ P` (no shorter cofinal map) and `π.QuotientCC κ`. If r forces c club in κ, some s ≤ r and P-name d satisfy that π(s) forces d club and s forces d ⊆ c. Use the orders below r and π(r) with the usual preorder identification. `regular_in` derives regularity from closure points. `prefix_tag` and `Bottom.side` use `Bottom.onto`, `Bottom.quotient` and `widen_quotient` for the full order over the order after splitting. A witness d can be new over the initial ground. |
 | T. Inamdar, [Successor Large Cardinals in Symmetric Extensions](https://eprints.illc.uva.nl/id/eprint/689/1/X-2013-02.text.pdf), ILLC report X-2013-02 (2013), Lemmas 23–24 and observation following Lemma 24, pp. 9–10 | [`Large.Inamdar23`](Continuum/SmallPreservation.lean#L39) specializes inaccessibility to supercompact δ in ZFC. Used by `preserves` to bound the completion, and to bound all finite heights and adjustment orders. |
 | Inamdar, same report, Thm. 29(iii), pp. 11–12 | [`Large.Inamdar29`](Continuum/SmallPreservation.lean#L44) uses the normal fine measure conclusion for a nontrivial complete Boolean algebra B of size below a ground supercompact δ. For every ζ ≥ δ the Boolean measure acts on all B-valued subsets of the ground part of Pδ(ζ). The cited proof generates the new measure from the old one, so this part has measure one. `Large.preserves` checks nontriviality and the size of B = Value P from a dense subset. Applied to `adjustment`, `preparation`, `splitting` and `final_order`. The full-domain measure is derived in `NormalFine.on_full_domain`, used by `Survives.after`, `batch_large` and `tower_large`. |
-| T. Jech, [Set Theory, ch. 6](https://fa.ewi.tudelft.nl/~hart/37/onderwijs/set_theory/Jech/06-axiom_of_regularity.pdf#page=7), Thm. 6.15(i), p. 69. Sequence criterion in [Set Theory and Forcing](https://bpb-us-e2.wpmucdn.com/sites.uci.edu/dist/0/3985/files/2020/01/set-theory.pdf#page=55), Def. 7.14, p. 53 | [`Values.Jech615`](Continuum/CollapseBackground.lean) is Mostowski collapse in the extension for a named relation on any ground index set. Under `FoundedAt` (no single-valued descending ω-sequence on any subcone) and `ExtensionalAt`, densely there is an injective family of names with transitive range realizing the relation by membership. Any two such families agree pointwise on the cone. `collapse_hypotheses` checks both hypotheses in `answer_total` and `Answer.unique`. The theorem supplies no hereditary bound or pointed decoding. Also applied to the transported order in [ImageOrdinals](Continuum/ImageOrdinals.lean), after checking both hypotheses in [SortedImages](Continuum/SortedImages.lean). |
-| Jech, [Set Theory, ch. 3](https://fa.ewi.tudelft.nl/~hart/onderwijs/set_theory/Jech/03-cardinal_numbers.pdf#page=2), Thm. 3.2, p. 28 | [`Values.Jech32`](Continuum/CollapseBackground.lean) is Cantor–Bernstein in the extension. Given a forced injection of a ground index set into the range of any name family and a total Boolean graph back whose values agree exactly on equal inputs, densely there is an injective family indexed by the first set with that range. [`enumerate_transitive`](Continuum/RangeEmbedding.lean) supplies the two injections. The choice of root is proved separately. [AdjustedAddresses](Continuum/AdjustedAddresses.lean) also applies it using the initial segment and the first occurrence of each address value. |
+| T. Jech, [Set Theory, ch. 6](https://fa.ewi.tudelft.nl/~hart/37/onderwijs/set_theory/Jech/06-axiom_of_regularity.pdf#page=7), Thm. 6.15(i), p. 69. Sequence criterion in [Set Theory and Forcing](https://bpb-us-e2.wpmucdn.com/sites.uci.edu/dist/0/3985/files/2020/01/set-theory.pdf#page=55), Def. 7.14, p. 53 | **Proved.** [`Values.Jech615`](Continuum/CollapseBackground.lean) is Mostowski collapse in the extension for a named relation on any ground index set. Under `FoundedAt` (no single-valued descending ω-sequence on any subcone) and `ExtensionalAt`, densely there is an injective family of names with transitive range realizing the relation by membership. Any two such families agree pointwise on the cone. `collapse_hypotheses` checks both hypotheses in `answer_total` and `Answer.unique`. The theorem supplies no hereditary bound or pointed decoding. Also applied to the transported order in [ImageOrdinals](Continuum/ImageOrdinals.lean), after checking both hypotheses in [SortedImages](Continuum/SortedImages.lean). |
+| Jech, [Set Theory, ch. 3](https://fa.ewi.tudelft.nl/~hart/onderwijs/set_theory/Jech/03-cardinal_numbers.pdf#page=2), Thm. 3.2, p. 28 | **Proved.** [`Values.Jech32`](Continuum/CollapseBackground.lean) is Cantor–Bernstein in the extension. Given a forced injection of a ground index set into the range of any name family and a total Boolean graph back whose values agree exactly on equal inputs, densely there is an injective family indexed by the first set with that range. [`enumerate_transitive`](Continuum/RangeEmbedding.lean) supplies the two injections. The choice of root is proved separately. [AdjustedAddresses](Continuum/AdjustedAddresses.lean) also applies it using the initial segment and the first occurrence of each address value. |
 | Inamdar, [Theorem 29, pp. 11–12](https://eprints.illc.uva.nl/id/eprint/689/1/X-2013-02.text.pdf#page=11), last sentence | [`Relative.InamdarClosed`](Continuum/SupercompactSentence.lean) uses the same preservation result in first-order form. For every supercompact δ and nonempty forcing preorder P with #Value(P) < δ, `Measure.supercompact` at the canonical name for δ has value one. The nonzero part of the completion has size ≤ #Value(P). The formula requires an uncountable initial ordinal and a normal fine δ-complete ultrafilter on the full Pδ(ζ) for each cardinal ζ ≥ δ. `large_value` checks the size via `Batch.width_lt` and `Large.completion_size`. Used only for the closed-sentence reduction. |
 
 ## External interpretation
 
-Two steps use ordinary forcing metatheory outside Lean. The proofs establish Boolean truth and a model-theoretic reduction. The interpretation of those results as forcing and relative consistency uses the following principles.
+The generic-extension reading uses the forcing theorem externally. The relative-consistency argument for a supercompact in §11 also uses external metatheory. Theorem A's separate consistency supplement is checked in Lean. It provides neither a derivation of the manuscript theorem in object ZFC nor a proof by ZFC of its own consistency.
 
 | Reference | Interpretation |
 | --- | --- |

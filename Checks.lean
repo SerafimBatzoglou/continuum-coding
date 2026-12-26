@@ -1,5 +1,15 @@
+import TheoremAConsistency
 import Continuum
 open Continuum
+#check FiniteHeight.TheoremA.verified
+#check FiniteHeight.TheoremA.actualH
+#check FiniteHeight.TheoremA.blockSizes
+#check FiniteHeight.TheoremA.explicitModel
+#check FiniteHeight.TheoremA.question53
+#check FiniteHeight.TheoremA.jointModel
+#check FiniteHeight.TheoremA.consistent
+#check FiniteHeight.TheoremA.consistentThree
+#print FiniteHeight.TheoremA.target
 #print Preparation.Fact3
 #print Preparation.GCH
 #print StationaryName.Jech113a

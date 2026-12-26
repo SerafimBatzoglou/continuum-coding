@@ -1,3 +1,4 @@
+import TheoremAConsistency
 import Continuum
 import Lean.Util.CollectAxioms
 
@@ -6,8 +7,12 @@ run_cmd do
   let env ← getEnv
   let mut count : Nat := 0
   let mut modules : Nat := 0
+  let extra := [`VerificationPilot, `CardinalProof, `ClubProof, `CollapseProofInduction, `CollapseProof, `TheoremA, `TheoremAConsistency]
+  for root in extra do
+    unless env.header.moduleNames.contains root do
+      throwError "Missing import for {root}"
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    if (`Continuum).isPrefixOf mod || (`Flypitch4).isPrefixOf mod then
+    if (`Continuum).isPrefixOf mod || (`Flypitch4).isPrefixOf mod || extra.contains mod then
       modules := modules + 1
       for name in data.constNames do
         count := count + 1
@@ -22,7 +27,7 @@ run_cmd do
         unless env.header.moduleNames.contains mod do
           throwError "Missing import for {mod}"
   if count == 0 then throwError "No declarations were checked"
-  logInfo m!"Checked {count} declarations in {modules} Continuum and Flypitch4 modules, including the root."
+  logInfo m!"Checked {count} declarations in {modules} project modules, including the root and supplement."
 
 #print axioms Continuum.Challenge.eliminate
 #print axioms Continuum.Challenge.continuum_eq

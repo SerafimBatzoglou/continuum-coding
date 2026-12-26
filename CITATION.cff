@@ -8,7 +8,8 @@ authors:
     orcid: "https://orcid.org/0009-0009-1513-8452"
 repository-code: "https://github.com/SerafimBatzoglou/continuum-coding"
 license: Apache-2.0
-date-released: 2026-12-25
+version: "2"
+date-released: 2026-12-26
 keywords:
   - set theory
   - forcing
@@ -19,7 +20,9 @@ keywords:
 abstract: >-
   Lean 4 formalization of the construction of parameter-free sentences
   determining the continuum function at finite heights, with applications
-  to good well-orders and the nonstationary ideal. The proofs use explicit
-  hypotheses for standard background results. GPT 6.3 Astra in OpenAI Codex
-  developed the arguments and formalization under the direction of Serafim
-  Batzoglou.
+  to good well-orders and the nonstationary ideal. Theorem A is fully
+  verified in its semantic and Boolean-valued formulation. A supplement
+  proves consistency of the specified Flypitch theory in Lean. Other
+  results retain explicit background hypotheses. GPT 6.3 Astra in OpenAI
+  Codex developed the arguments and formalization under the direction
+  of Serafim Batzoglou.
