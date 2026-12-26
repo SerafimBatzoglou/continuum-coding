@@ -85,12 +85,12 @@
 \newcommand{\guideentry}[2]{\noindent\hyperref[#1]{\makebox[1.65em][l]{\ref*{#1}.}#2}\nobreak\hfill\pageref{#1}\par}
 \title{Low-complexity coding, the continuum function, and definable well-orders}
 \author{Serafim Batzoglou}
-\date{25 December 2026}
+\date{26 December 2026}
 \renewenvironment{abstract}{\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\rightmargin}{1.5em}}\item\small\noindent\textbf{Abstract.}\enspace\ignorespaces}{\end{list}}
 \begin{document}
 \thispagestyle{firstpage}
 \pdfbookmark[1]{Title and abstract}{title}
-\noindent{\small\color{accent}\textsc{Set theory}\hfill 25 December 2026}\par
+\noindent{\small\color{accent}\textsc{Set theory}\hfill Version 2\quad 26 December 2026}\par
 \vspace{2pt}
 \noindent{\color{accent}\rule{\linewidth}{.75pt}}\par
 \vspace{9pt}
@@ -114,8 +114,10 @@ $\mathcal P(K)$ and $H(K^+)$ have good $\Sigma_1(K)$ well-orders, and the
 nonstationary ideal on $K$ is $\Delta_1(K)$ over $H(K^+)$. The forcing
 preserves any ground-model supercompact cardinal. At $K=\omega_2$ this
 gives an affirmative answer to Question 3 of Lücke and Schlicht and a
-negative answer to Question 1.10 of Holy and Lücke. We verify the
-constructions in Lean 4 relative to explicit background results.
+negative answer to Question 1.10 of Holy and Lücke. We give a full Lean 4
+verification of Theorem A in its semantic and Boolean-valued formulation,
+including a consistency proof in Lean for the corresponding Flypitch theory.
+Other results use explicit background hypotheses.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -161,6 +163,12 @@ conclusion are computed in the extension. The preliminary adjustment
 of cardinal arithmetic can collapse larger ground cardinals. All
 subsequent steps preserve the cardinals of the adjusted ground.
 No large-cardinal hypothesis is used for Theorem~\ref{thm:main}.
+
+Section~\ref{sec:lean} gives the scope of the Lean verification.
+Both parts of Theorem~\ref{thm:main} use the same generated sentence.
+The Boolean model also satisfies all the displayed equalities at once.
+The four background results formerly assumed in the forcing argument
+are now proved in Lean.
 
 \subsection{A test for countable ordinals}
 
@@ -2411,23 +2419,80 @@ as a value of the continuum by K\"onig's theorem.
 
 We used Lean~4.36.0, mathlib and an adaptation of the
 \href{https://github.com/ianklatzco/flypitch/tree/ad649f89e9f3107b7e2ea97a58b2eafdfc80b815/flypitch4}{Lean~4 port}
-of Flypitch~\cite{HanDoorn}. Lean interprets the generated sentence
-on sets of the prescribed hereditary size. It then checks that this
-same sentence, relativized to \(H(\omega_n)\), has value one in the
-Boolean universe of the constructed order.
+of Flypitch~\cite{HanDoorn}. The verification of Theorem~\ref{thm:main}
+is complete in its semantic and Boolean-valued formulation. We describe
+the statements precisely, since checking the axioms of a conditional
+theorem alone would say nothing about the availability of its hypotheses.
 
-\subsection{The statements checked}
+\subsection{One sentence for both parts of Theorem~\ref{thm:main}}
 
-\noindent\textbf{Theorem~\ref{thm:main}.}
-Given \(n\) and a proof of \(3\le n\), \texttt{Executable.generate}
-returns two finite quantifier blocks and a bounded membership formula.
-In \texttt{Executable.plateau}, the implication from satisfaction to
-all the power equalities uses no additional background parameters.
-The combined theorem \texttt{Raised.generated} also supplies a nonempty
-forcing preorder. Its interpretation of each \(\aleph_i\) takes account
-of the preliminary adjustment of cardinal arithmetic.
+The arguments of \href{https://github.com/SerafimBatzoglou/continuum-coding/blob/fcb0229ae4984e61b88bc7a739fe6cb58d357662/TheoremA.lean}{\texttt{TheoremA.verified}}
+are a natural number \(n\) and a proof of \(3\le n\).
+The program \texttt{Executable.generate} takes these same two arguments.
+It returns a sentence with \(2n+8\) universal variables, nine existential
+variables and a bounded matrix. The atomic formulas compare variables
+by membership or equality. In particular the construction supplies no
+set or ordinal constant. At \(n=3\) the blocks have lengths 14 and 9.
 
-\headerline{Theorem~\ref{thm:prescribe}}
+\headerline{Ordinary satisfaction}
+In the first conjunct, satisfaction is evaluated on the membership
+structure of sets of hereditary size less than \(\aleph_n\).
+The lemma \texttt{TheoremA.actualH} identifies this evaluation with
+relativization to a single transitive set. The conclusion gives
+\(2^{\aleph_j}=\aleph_n\) for every \(j<n\).
+
+\headerline{Boolean truth}
+The second conjunct constructs a nonempty forcing preorder. Write \(B\)
+for its complete Boolean algebra of regular open sets. In the universe
+of \(B\)-valued names the proof gives
+\[
+ \bigl\Vert H(\omega_n)\models\sigma_n\bigr\Vert_B=1,
+ \qquad
+ \bigl\Vert 2^{\aleph_j}=\aleph_n\bigr\Vert_B=1\quad(j<n).
+\]
+The occurrence of \(\sigma_n\) here is the very same output of the
+program as in the first conjunct. The ordinal levels, the hereditary
+domain and the power sets in these equations are internal to one Boolean
+model. Thus the preliminary collapses do not require us to identify
+ground cardinals with the cardinals at the same indices in that model.
+The theorem \texttt{TheoremA.explicitModel} includes \(0_B<1_B\)
+and truth of every axiom of Flypitch's \(\ZFC\) at value one.
+The specialization \texttt{TheoremA.question53} answers
+Asper\'o and Schindler~\cite[Question~5.3]{AS} with no hypotheses.
+
+\subsection{Four proofs for the forcing argument}
+
+In \href{https://hexagonmath.org/2612.07785v1}{version~1},
+\texttt{Raised.generated} took four further arguments. We now supply
+all four. For Cantor--Bernstein on names a least fixed point selects
+the part on which to use the forward injection. Mixing gives a single
+name from the two choices. For Mostowski collapse, failure of induction
+would give a name for a descending sequence. Local representations of
+predecessors by membership agree on overlaps and hence assemble into
+the unique collapse.
+
+The two remaining proofs concern the quotient over an intermediate
+model. For preservation of cardinals we use regularity at the chain
+condition threshold. Above it, an enumeration of possible images pulls
+a putative small surjection back to the intermediate order. For club
+containment, bounds on the possible first points of a named club give
+a club in the intermediate model contained in it. See
+\cite[Chapters 3, 6 and 15]{Jech} and \cite[Theorem 1.13(a)]{JechStat}.
+
+\subsection{A consistency consequence}
+
+Let \(T_n\) consist of Flypitch's \(\ZFC\), the sentence \(\sigma_n\)
+relativized to \(H(\omega_n)\), and the \(n\) power equalities above.
+The proof of \texttt{TheoremA.jointModel} puts all of \(T_n\) at value
+one. By Boolean soundness,
+\href{https://github.com/SerafimBatzoglou/continuum-coding/blob/fcb0229ae4984e61b88bc7a739fe6cb58d357662/TheoremAConsistency.lean}{\texttt{TheoremA.consistent}}
+excludes a derivation of contradiction from \(T_n\) in the Flypitch
+calculus. This proof takes place in Lean's metatheory.
+
+\clearpage
+\subsection{The other results}
+
+\noindent\textbf{Theorem~\ref{thm:prescribe}.}
 The proof of \texttt{Prescribe.localized\_prescription} treats both
 directions of the coding test. It allows names for the iteration length
 and the subsequent choices. The chain condition is required of the
@@ -2440,49 +2505,68 @@ The theorem \texttt{Unified.consequences} derives the two good
 well-orders and the definitions of the ideal from satisfaction.
 In particular the test for a proper initial segment ranges over all sets.
 The proof of \texttt{Raised.force\_all} puts the sentence, the orders,
-the ideal and the preservation assertion on one forcing order.
+the ideal and the conditional preservation assertion on one forcing order.
 Finally, \texttt{Relative.reduction} gives the Boolean model
 used for the consistency argument of Section~\ref{sec:large}.
 
-\subsection{Background results and scope}
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Result & Remaining background results\\
+\midrule
+Theorem~\ref{thm:main} and consistency of \(T_n\) & None\\
+Theorem~\ref{thm:prescribe} under \(\CH\) & \texttt{Fact3}\\
+Theorem~\ref{thm:good} from satisfaction & None\\
+Preservation of a supercompact & \texttt{Fact3}, \texttt{Inamdar23}, \texttt{Inamdar29}\\
+Supercompact clause of \texttt{Relative.reduction} & \texttt{Inamdar23}, \texttt{InamdarClosed}\\
+Cardinal preservation over \(L\) & \texttt{Fact3}, \texttt{GCH}\\
+Club arguments in the prepared model & \texttt{Jech113a}\\
+\bottomrule
+\end{tabular*}
+\caption{Additional background results after supplying the four proofs.
+The hypotheses of the mathematical statements themselves are understood.}
+\label{tab:scope}
+\end{table}
 
-The formalization uses ten explicit hypotheses for standard results.
-Four enter the forcing direction of Theorem~\ref{thm:main}. These are
-Cantor--Bernstein and Mostowski collapse for names, preservation of
-cardinals by the chain condition in an intermediate extension, and
-containment of an intermediate-model club in a new club under the same
-chain condition. See \cite[Chapters 3, 6 and 15]{Jech} and
-\cite[Theorem 1.13(a)]{JechStat}.
+In Table~\ref{tab:scope}, \texttt{Fact3} combines the preservation rules
+for chain conditions and closure. The ground-model club theorem
+\texttt{Jech113a} is separate from its quotient form proved above.
+The construction over \(L\) uses \(\mathsf{GCH}\)~\cite[Chapter 13]{Jech}.
+The three remaining inputs concern inaccessibility of a supercompact
+and small-forcing preservation in two forms, one for measures and one
+for the closed sentence~\cite[Lemmas 23--24 and Theorem 29]{Inamdar}.
+Lean checks the required size bound for our forcing.
 
-The other six hypotheses are a joint preservation rule for chain
-conditions and closure, the ground-model club theorem, GCH for
-the construction over \(L\)~\cite[Chapter 13]{Jech}, inaccessibility of
-a supercompact, and small-forcing preservation in two forms, one for
-measures and one for the closed sentence~\cite[Lemmas 23--24 and
-Theorem 29]{Inamdar}. In particular, Lean checks the size bound for
-our forcing and uses the preservation theorem as an input.
+\subsection{Interpretation and checks}
 
-Two steps use the usual metatheory outside Lean~\cite[Chapter 14]{Jech}.
-The forcing theorem interprets a Boolean value of one in the generic
-extension. The relative-consistency argument uses the fact that a proof
-in the ground theory of a nontrivial Boolean model of the target theory
-transfers consistency. Lean checks the model construction and Boolean
-soundness. We make no claim of a machine-generated derivation in an
-object calculus for \(\ZFC\).
+We use the forcing theorem externally to read Boolean value one as
+truth in a generic extension~\cite[Chapter 14]{Jech}. The usual
+relative-consistency inference in Section~\ref{sec:large} also uses
+external metatheory. A proof in the ground theory of a nontrivial
+Boolean model of the target theory transfers consistency. The
+separate proof for \(T_n\) above uses Lean as the ambient theory.
+We claim neither a formal derivation of Theorem~\ref{thm:main}
+inside object \(\ZFC\) nor a proof by \(\ZFC\) of its own consistency.
 
 \headerline{Lean sources}
 \url{https://github.com/SerafimBatzoglou/continuum-coding}\par
-\noindent The \href{https://github.com/SerafimBatzoglou/continuum-coding/blob/57dc608cd9bdfd0e86caa7f04d36095facd25d4a/VERIFICATION.md}{verification guide}
-for \href{https://github.com/SerafimBatzoglou/continuum-coding/tree/57dc608cd9bdfd0e86caa7f04d36095facd25d4a}{revision \texttt{57dc608cd9bd}}
-lists the hypotheses and reproduction commands. Fresh kernel replay passed.
-The axiom audit of 19,305 declarations in 911 modules found only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\noindent The \href{https://github.com/SerafimBatzoglou/continuum-coding/blob/fcb0229ae4984e61b88bc7a739fe6cb58d357662/VERIFICATION.md}{verification guide}
+for \href{https://github.com/SerafimBatzoglou/continuum-coding/tree/fcb0229ae4984e61b88bc7a739fe6cb58d357662}{revision \texttt{fcb0229ae498}}
+lists the statements and reproduction commands. The axiom audit covered
+19,383 declarations in 918 modules, including the 18,476 declarations
+in the 842 modules of Theorem~\ref{thm:main} and its imports.
+It found only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. Fresh kernel replay passed for the original library,
+Theorem~\ref{thm:main} and its consistency supplement.
 
 \headerline{Contributions}
 Serafim Batzoglou selected the problem, directed the investigation and
 requested the formalization. GPT~6.3 Astra in OpenAI Codex developed the
 arguments, assisted with the literature search, wrote the Lean proofs
-and drafted the manuscript. Independent human verification of the proofs
+and drafted the manuscript. OpenAI Codex also prepared this revision.
+Independent human verification of the proofs
 is not claimed.
 
 \clearpage

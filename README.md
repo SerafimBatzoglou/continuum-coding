@@ -2,7 +2,7 @@
 
 **[Serafim Batzoglou](https://orcid.org/0009-0009-1513-8452)** · December 2026
 
-[Paper v1 (PDF)](paper/main.pdf) · [LaTeX v1](paper/main.tex) · [Verification guide](VERIFICATION.md) · [Main Lean statements](Checks.lean) · [Assumptions](VERIFICATION.md#background-results) · [Citation](CITATION.cff)
+[Paper v2 (PDF)](paper/main.pdf) · [LaTeX v2](paper/main.tex) · [Verification guide](VERIFICATION.md) · [Main Lean statements](Checks.lean) · [Assumptions](VERIFICATION.md#background-results) · [Citation](CITATION.cff)
 
 Can a single parameter-free $\Pi_2$ sentence over $H(\omega_3)$ determine that the continuum is $\aleph_3$? This is [Question 5.3 of Asperó and Schindler](https://epubs.siam.org/doi/10.1137/25M180295X).
 
@@ -44,7 +44,11 @@ The [replay record](REPLAY.txt) covers the main theorem, the consistency supplem
 
 ## Versions
 
-This proof revision retains the v1 manuscript. [Hexagon v1](https://hexagonmath.org/2612.07785v1) cites [proof revision `57dc608cd9bd`](https://github.com/SerafimBatzoglou/continuum-coding/tree/57dc608cd9bdfd0e86caa7f04d36095facd25d4a). Its [PDF and TeX](https://github.com/SerafimBatzoglou/continuum-coding/tree/0014dd09138fafe8fe7f28022d704603a3eff945/paper) remain available. To rebuild the PDF, run `pdflatex -no-shell-escape main.tex` three times in `paper/`.
+**Version 2.** [The revised paper](paper/main.pdf) cites [proof revision `fcb0229ae498`](https://github.com/SerafimBatzoglou/continuum-coding/tree/fcb0229ae4984e61b88bc7a739fe6cb58d357662). The four background results used in Theorem A are now proved. Section 13 describes the proof, the Flypitch supplement and the other results’ dependencies.
+
+[Hexagon v1](https://hexagonmath.org/2612.07785v1) cites [proof revision `57dc608cd9bd`](https://github.com/SerafimBatzoglou/continuum-coding/tree/57dc608cd9bdfd0e86caa7f04d36095facd25d4a). Its [PDF and TeX](https://github.com/SerafimBatzoglou/continuum-coding/tree/0014dd09138fafe8fe7f28022d704603a3eff945/paper) remain available.
+
+To rebuild the revised PDF, run `pdflatex -no-shell-escape main.tex` three times in `paper/`. The released PDF was built with TeX Live 2025. [Checksums](paper/SHA256SUMS) identify the distributed files.
 
 ## Contributions and licenses
 
