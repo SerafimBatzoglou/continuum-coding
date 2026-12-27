@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the paper by Serafim Batzoglou, credit GPT 6.3 Astra in OpenAI Codex and include the Git revision used for the Lean formalization."
-title: "Low-complexity coding, the continuum function, and definable well-orders"
+title: "Low-complexity coding, the continuum function, and definable structures"
 type: software
 authors:
   - family-names: "Batzoglou"
@@ -8,22 +8,22 @@ authors:
     orcid: "https://orcid.org/0009-0009-1513-8452"
 repository-code: "https://github.com/SerafimBatzoglou/continuum-coding"
 license: Apache-2.0
-version: "2"
-commit: "fcb0229ae4984e61b88bc7a739fe6cb58d357662"
-date-released: 2026-12-26
+version: "3"
+date-released: 2026-12-27
 keywords:
   - set theory
   - forcing
   - continuum function
   - definability
   - supercompact cardinals
+  - singular cardinals
+  - almost disjoint families
   - Lean
 abstract: >-
-  Lean 4 formalization of the construction of parameter-free sentences
-  determining the continuum function at finite heights, with applications
-  to good well-orders and the nonstationary ideal. Theorem A is fully
-  verified in its semantic and Boolean-valued formulation. A supplement
-  proves consistency of the specified Flypitch theory in Lean. Other
-  results retain explicit background hypotheses. GPT 6.3 Astra in OpenAI
-  Codex developed the arguments and formalization under the direction
-  of Serafim Batzoglou.
+  Lean 4 formalizations of low-complexity definitions for the continuum
+  function at finite heights and through the first singular cardinal,
+  good well-orders and almost disjoint families. The verification guides
+  distinguish semantic and Boolean-valued results from external
+  mathematical inputs. Serafim Batzoglou directed the work. OpenAI
+  Codex, including GPT 6.3 Astra for the finite development, developed
+  the arguments and formalization.

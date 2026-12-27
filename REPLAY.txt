@@ -1,83 +1,61 @@
-python3 verify.py
-
-Theorem A modules: 842
-SHA-256 of sorted SOURCES.sha256: 2e9af11e131493ffb1350988f09bd87d645ef2dad5810f61279ad688e2a99104
+PAPER_JOBS=8 PAPER_REPLAYS=2 python3 verify.py
+SHA-256 of SOURCES.sha256: 26f29368dc3589131d60549a1303c70a09d192117b09af9c9a10c0f5f6cbc271
+Project files: 2004 Lean modules. Build workers: 8. Replay workers: 2.
 Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-[23.4s] Built 100 / 921 modules
-[46.3s] Built 200 / 921 modules
-[67.0s] Built 300 / 921 modules
-[102.4s] Built 400 / 921 modules
-[144.5s] Built 500 / 921 modules
-[178.4s] Built 600 / 921 modules
-[262.1s] Built 700 / 921 modules
-[356.5s] Built 800 / 921 modules
-Continuum.FiniteHeight.TheoremA.jointModel (n : ℕ) (h : 3 ≤ n) :
-  ∃ R x, ∃ (x_1 : Nonempty R), ⊥ < ⊤ ∧ ⊤ ⊩ₜ[_root_.V (Value R)] target n h
-Continuum.FiniteHeight.TheoremA.consistent (n : ℕ) (h : 3 ≤ n) : (target n h).is_consistent
-Continuum.FiniteHeight.TheoremA.consistentThree : (target 3 ⋯).is_consistent
-'Continuum.FiniteHeight.TheoremA.jointModel' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Continuum.FiniteHeight.TheoremA.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Continuum.FiniteHeight.TheoremA.consistentThree' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-[467.4s] Built 900 / 921 modules
-Checked 19383 declarations in 918 project modules, including the root and supplement.
-[493.0s] Built 921 modules, including checks and audits. No cached project objects used.
-Audited 18476 declarations in 842 modules.
-Continuum.FiniteHeight.Values.CantorBernstein.result : Values.Jech32
-Continuum.FiniteHeight.Values.CollapseProof.result : Values.Jech615
-Continuum.Preparation.Batch.CardinalProof.result : Preparation.Batch.Fact3Over
-Continuum.StationaryName.ClubProof.result : StationaryName.Jech113aOver
-Continuum.FiniteHeight.TheoremA.verified (n : ℕ) (h : 3 ≤ n) :
-  ((Tower.Executable.generate n h).holds (Language.Rel (Height.At (base n))) →
-      ∀ j < n, 2 ^ Cardinal.aleph ↑j = Cardinal.aleph ↑n) ∧
-    ∃ R x,
-      ∃ (x_1 : Nonempty R),
-        ⟦SmallName.Internal.overH (n - 1) (Tower.Executable.generate n h)⟧[_root_.V (Value R)] = ⊤ ∧
-          ∀ j < n, ⟦SmallName.Internal.powerEq j n⟧[_root_.V (Value R)] = ⊤
-Continuum.FiniteHeight.TheoremA.actualH (n : ℕ) (h : 3 ≤ n) :
-  (Language.Matrix.eval Language.belongs (Tower.Executable.generate n h).relative fun x =>
-      Unified.universeSet (n - 1)) ↔
-    (Tower.Executable.generate n h).holds (Language.Rel (Height.At (base n)))
-Continuum.FiniteHeight.TheoremA.blockSizes (n : ℕ) (h : 3 ≤ n) :
-  Fintype.card (Template.U (n - 2 + 1)) = 2 * n + 8 ∧ Fintype.card Template.Reply = 9
-Continuum.FiniteHeight.TheoremA.explicitModel (n : ℕ) (h : 3 ≤ n) :
-  ∃ σ,
-    σ = Tower.Executable.generate n h ∧
-      ((Language.Matrix.eval Language.belongs σ.relative fun x => Unified.universeSet (n - 1)) →
-          ∀ j < n, 2 ^ Cardinal.aleph ↑j = Cardinal.aleph ↑n) ∧
-        ∃ R x,
-          ∃ (x_1 : Nonempty R),
-            ⊥ < ⊤ ∧
-              Fol.all_forced_in ⊤ (_root_.V (Value R)) ZFC ∧
-                ⟦SmallName.Internal.overH (n - 1) σ⟧[_root_.V (Value R)] = ⊤ ∧
-                  ∀ j < n, ⟦SmallName.Internal.powerEq j n⟧[_root_.V (Value R)] = ⊤
-Continuum.FiniteHeight.TheoremA.question53 :
-  ∃ σ,
-    (σ.holds (Language.Rel (Height.At (Cardinal.aleph 3))) → 2 ^ Cardinal.aleph0 = Cardinal.aleph 3) ∧
-      ∃ R x,
-        ∃ (x_1 : Nonempty R),
-          ⊥ < ⊤ ∧
-            Fol.all_forced_in ⊤ (_root_.V (Value R)) ZFC ∧
-              ⟦SmallName.Internal.overH 2 σ⟧[_root_.V (Value R)] = ⊤ ∧
-                ⟦SmallName.Internal.powerEq 0 3⟧[_root_.V (Value R)] = ⊤
-'Continuum.FiniteHeight.Values.CantorBernstein.result' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Continuum.FiniteHeight.Values.CollapseProof.result' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Continuum.Preparation.Batch.CardinalProof.result' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Continuum.StationaryName.ClubProof.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+[110.7s] Built 100 / 2004 modules
+[177.2s] Built 200 / 2004 modules
+[232.7s] Built 300 / 2004 modules
+[286.6s] Built 400 / 2004 modules
+[334.2s] Built 500 / 2004 modules
+[403.7s] Built 600 / 2004 modules
+[509.8s] Built 700 / 2004 modules
+[576.7s] Built 800 / 2004 modules
+[641.0s] Built 900 / 2004 modules
+[693.4s] Built 1000 / 2004 modules
+[747.9s] Built 1100 / 2004 modules
+[803.7s] Built 1200 / 2004 modules
+[876.2s] Built 1300 / 2004 modules
+[989.6s] Built 1400 / 2004 modules
+[1122.3s] Built 1500 / 2004 modules
+[1262.8s] Built 1600 / 2004 modules
+[1373.9s] Built 1700 / 2004 modules
+[1451.6s] Built 1800 / 2004 modules
+[1544.3s] Built 1900 / 2004 modules
+[1704.9s] Built 2000 / 2004 modules
+[1719.0s] Built 2004 modules, including checks and audits. No cached project objects used.
+AuditTheoremA: Audited 18476 declarations in 842 modules. Named reports: 9.
+Audit: Checked 19383 declarations in 918 project modules, including the root and supplement. Named reports: 1434.
+SingularInspect: Audited 24995 declarations in 1256 modules. Named reports: 1272.
+OmegaAD.AnswerAudit: Audited 35124 declarations in 1431 modules. Named reports: 76.
+OmegaAD.CccAudit: Audited 32999 declarations in 1341 modules. Named reports: 31.
+TheoremAConsistency: 3 additional named reports.
+All declaration audits passed. Allowed axioms: propext, Classical.choice, Quot.sound.
 'Continuum.FiniteHeight.TheoremA.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Continuum.FiniteHeight.TheoremA.actualH' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Continuum.FiniteHeight.TheoremA.blockSizes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Continuum.FiniteHeight.TheoremA.explicitModel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Continuum.FiniteHeight.TheoremA.question53' depends on axioms: [propext, Classical.choice, Quot.sound]
-[493.0s] Starting fresh replay of TheoremA and its imports
-replaying TheoremA with --fresh
-[578.8s] Fresh replay passed.
-[578.8s] Starting fresh replay of TheoremAConsistency and its imports
-replaying TheoremAConsistency with --fresh
-[662.7s] Fresh replay passed.
-[662.7s] Starting fresh replay of Continuum and its imports
-replaying Continuum with --fresh
-[745.4s] Fresh replay passed.
-Rechecked source manifest digest: 2e9af11e131493ffb1350988f09bd87d645ef2dad5810f61279ad688e2a99104
-
+'Continuum.FiniteHeight.TheoremA.jointModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Continuum.FiniteHeight.TheoremA.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Continuum.FiniteHeight.TheoremA.consistentThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Singular.SingularHeight.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Singular.Wide.BooleanOrders.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Singular.Signal.Release.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Singular.Signal.Release.existence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaAD.ccc_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaAD.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaAD.ccc_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+[1719.1s] Starting fresh kernel replay of TheoremA
+[1719.1s] Starting fresh kernel replay of TheoremAConsistency
+[1910.0s] Fresh kernel replay passed for TheoremA
+[1910.0s] Starting fresh kernel replay of Continuum
+[1910.0s] Fresh kernel replay passed for TheoremAConsistency
+[1910.0s] Starting fresh kernel replay of SingularRelease
+[2094.8s] Fresh kernel replay passed for Continuum
+[2094.8s] Starting fresh kernel replay of OmegaAD.Answer
+[2128.6s] Fresh kernel replay passed for SingularRelease
+[2128.6s] Starting fresh kernel replay of OmegaAD.Ccc
+[2689.0s] Fresh kernel replay passed for OmegaAD.Answer
+[2706.7s] Fresh kernel replay passed for OmegaAD.Ccc
+[2707.5s] Rechecked source manifest and dependency revisions. All checks passed.
 Exit status 0

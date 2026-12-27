@@ -1,8 +1,12 @@
-# Low-complexity coding, the continuum function, and definable well-orders
+# Low-complexity coding, the continuum function, and definable structures
 
 **[Serafim Batzoglou](https://orcid.org/0009-0009-1513-8452)** · December 2026
 
-[Paper v2 (PDF)](paper/main.pdf) · [LaTeX v2](paper/main.tex) · [Verification guide](VERIFICATION.md) · [Main Lean statements](Checks.lean) · [Assumptions](VERIFICATION.md#background-results) · [Citation](CITATION.cff)
+[Paper v2 (PDF)](paper/main.pdf) · [LaTeX v2](paper/main.tex) · [Theorems A–C](VERIFICATION.md) · [Theorems D–G](SUPPLEMENT.md) · [Kernel replay](REPLAY.txt) · [Citation](CITATION.cff)
+
+**Lean release 3** adds the first singular cardinal, two constructions of good well-orders and two definable almost disjoint families. The paper files above are still version 2. For the new proof statements, start with [the supplement](SUPPLEMENT.md). It lists the tree, iteration and other mathematical inputs explicitly.
+
+## Finite heights
 
 Can a single parameter-free $\Pi_2$ sentence over $H(\omega_3)$ determine that the continuum is $\aleph_3$? This is [Question 5.3 of Asperó and Schindler](https://epubs.siam.org/doi/10.1137/25M180295X).
 
@@ -17,7 +21,7 @@ $$
 
 Each height has its own forcing. The initial arithmetic adjustment may collapse larger ground cardinals. The construction of Theorem A uses no large cardinal. The additional assertion about preserving a ground-model supercompact uses separate [background results](VERIFICATION.md#background-results).
 
-## Where to start
+### Theorems A–C
 
 | Result | Lean entry points |
 | --- | --- |
@@ -31,6 +35,19 @@ Each height has its own forcing. The initial arithmetic adjustment may collapse 
 
 The [consistency supplement](TheoremAConsistency.lean) rules out a Flypitch derivation of contradiction from ZFC together with the relativized sentence and the power equalities. This is a proof in Lean's metatheory. The generic-extension reading uses the forcing theorem externally. The [verification guide](VERIFICATION.md) gives the scope of each result and explains the separate relative-consistency inference in §11.
 
+## Singular cardinals and almost disjoint families
+
+Can one sentence determine infinitely many power-set sizes at once? [Theorem D](Singular/SingularRelease.lean#L50) uses one parameter-free $\Pi_2$ sentence over $H(\aleph_{\omega+1})$ to obtain $2^\nu=\aleph_{\omega+1}$ for every infinite cardinal $\nu\le\aleph_\omega$. Its arbitrary-ground construction allows preliminary collapses. Under CH a realization preserving all cardinals and cofinalities exists exactly when $2^{\aleph_\omega}=\aleph_{\omega+1}$ holds in the ground.
+
+| Result | Lean objects and hypotheses |
+|---|---|
+| D. One sentence and two realization results | [`Release.joint`](Singular/SingularRelease.lean#L50) and [the two witnesses](SUPPLEMENT.md#theorem-d) |
+| E. A different sentence giving good orders | [`SingularHeight.main`](Singular/SingularMain.lean#L48) and [Cohen intermediates](Singular/SingularCohenResult.lean#L71) |
+| F. One formula with a cardinal parameter | [`BooleanOrders.uniform`](Singular/SingularUniform.lean#L71) and [ground and tree inputs](SUPPLEMENT.md#inputs-for-the-forcing-clauses) |
+| G. Almost disjoint families at $\omega_1$ | [`OmegaAD.answer`](OmegaAD/Answer.lean#L37), [ccc alone](OmegaAD/Ccc.lean#L31) and [the proper iteration](SUPPLEMENT.md#the-proper-iteration) |
+
+Theorem G concerns [Lücke–Müller, Question 10.5(i)](https://arxiv.org/pdf/2110.01468#page=37). Its two $\Pi_1$ definitions use only $\omega_1$ as parameter, and the second requires all members to be stationary. Both constructions use the [two tree inputs](SUPPLEMENT.md#two-tree-inputs). The second construction also assumes the stated countable-support preservation theorems. These extensions are separate from the continuum constructions.
+
 ## Reproduce the checks
 
 Install Git, [Elan](https://github.com/leanprover/elan) and Python 3.9 or later. From the repository root, fetch the pinned upstream cache, then run the clean build, axiom audits and fresh kernel replays.
@@ -40,9 +57,11 @@ lake exe cache get
 python3 verify.py
 ```
 
-The [replay record](REPLAY.txt) covers the main theorem, the consistency supplement and the original library. The whole development has 19,383 declarations in 918 modules, including the 18,476 in 842 modules used by Theorem A. See [reproduction instructions](VERIFICATION.md#reproduction) for individual Lake commands and source hashes.
+The [replay record](REPLAY.txt) covers six roots. The [audit table](SUPPLEMENT.md#build-and-audit) lists the overlapping counts for the finite library, singular cardinals and both almost disjoint family constructions. Axiom checks apply to the declarations with their hypotheses. See [external interpretation](SUPPLEMENT.md#external-interpretation) for the distinction between Boolean truth and a statement about generic extensions.
 
 ## Versions
+
+**Lean release 3.** The finite Lean files and version 2 manuscript are unchanged. The [new theorem map](SUPPLEMENT.md) explains how to inspect the additional statements and their assumptions.
 
 **Version 2.** [The revised paper](paper/main.pdf) cites [proof revision `fcb0229ae498`](https://github.com/SerafimBatzoglou/continuum-coding/tree/fcb0229ae4984e61b88bc7a739fe6cb58d357662). The four background results used in Theorem A are now proved. Section 13 describes the proof, the Flypitch supplement and the other results’ dependencies.
 
@@ -52,6 +71,6 @@ To rebuild the revised PDF, run `pdflatex -no-shell-escape main.tex` three times
 
 ## Contributions and licenses
 
-Serafim Batzoglou selected the problem, directed the research and requested the formalization. GPT 6.3 Astra in OpenAI Codex developed the arguments, assisted with the literature search, wrote the Lean proofs and drafted the manuscript. OpenAI Codex also prepared this revision. Independent human verification of the proofs is not claimed.
+Serafim Batzoglou selected the problem, directed the research and requested the formalization. GPT 6.3 Astra in OpenAI Codex developed the arguments, assisted with the literature search, wrote the Lean proofs and drafted the manuscript. OpenAI Codex also developed the additional Lean arguments and prepared this release. Independent human verification of the proofs is not claimed.
 
 [Apache 2.0 for code and CC BY 4.0 for original documentation and the paper](LICENSE.md) · [Flypitch attribution and modifications](Flypitch4/README.md)
